@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan de Estudios – Ingeniería en Software TDEA</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <h1 class="titulo">Plan de Estudios – Ingeniería en Software TdeA</h1>
+    <p class="subtitulo">Haz clic en una materia para marcarla como completada. Tu progreso se guarda automáticamente.</p>
+
+    <div id="progreso" class="progreso-box">
+        Créditos completados: <span id="creditos">0</span> / 134  
+        <br>
+        Progreso: <span id="porcentaje">0%</span>
+    </div>
+
+    <div id="contenedor" class="contenedor"></div>
+
+    <script>
+        const niveles = {
+            "Nivel I": [
+                ["Teoría general de sistemas", 3],
+                ["Lógica matemática", 3],
+                ["Introducción al desarrollo de software", 3],
+                ["Sociedad y cultura digital", 3],
+                ["Introducción al área profesional", 2],
+                ["Inglés I", 2]
+            ],
+            "Nivel II": [
+                ["Herramientas de diseño", 3],
+                ["Matemáticas operativas", 3],
+                ["Paradigma orientado a objetos", 3],
+                ["Arquitectura de Hardware", 3],
+                ["Construcción de software I", 3],
+                ["Inglés II", 2]
+            ],
+            "Nivel III": [
+                ["Ingeniería de software I", 3],
+                ["Cálculo diferencial", 3],
+                ["Construcción de software II", 3],
+                ["Álgebra lineal", 3],
+                ["Estructura de datos", 3],
+                ["Inglés III", 2]
+            ],
+            "Nivel IV": [
+                ["Ingeniería de software II", 3],
+                ["Cálculo integral", 3],
+                ["Desarrollo web", 3],
+                ["Bases de datos I", 3],
+                ["Física", 3],
+                ["Inglés IV", 2]
+            ],
+            "Nivel V": [
+                ["Pruebas de software", 3],
+                ["Estadística", 3],
+                ["Desarrollo móvil", 3],
+                ["Bases de datos II", 3],
+                ["Redes de datos y telemática", 3],
+                ["Inglés V", 2]
+            ],
+            "Nivel VI": [
+                ["Proyecto de aula", 2],
+                ["Investigación de operaciones", 3],
+                ["Ingeniería económica", 3],
+                ["Big Data", 3],
+                ["Computación en la nube", 3],
+                ["Inglés VI", 2]
+            ],
+            "Nivel VII": [
+                ["Inteligencia Artificial", 3],
+                ["Análisis probabilístico", 3],
+                ["Análisis de algoritmos", 3],
+                ["Formulación y evaluación de proyectos", 3],
+                ["Investigación aplicada", 2],
+                ["Seguridad de la información", 3]
+            ],
+            "Nivel VIII": [
+                ["Aspectos legales y éticos", 2],
+                ["Visualización y análisis de datos", 3],
+                ["Seminario de trabajo de grado", 2],
+                ["Gestión ágil de proyectos", 3],
+                ["Electiva I", 3],
+                ["Optativa I", 3]
+            ],
+            "Nivel IX": [
+                ["Trabajo de grado II", 3],
+                ["Electiva II", 3],
+                ["Optativa II", 3]
+            ]
+        };
+
+        const contenedor = document.getElementById("contenedor");
+        const creditosSpan = document.getElementById("creditos");
+        const porcentajeSpan = document.getElementById("porcentaje");
+
+        const TOTAL_CREDITOS = 134;
+
+        let completadas = JSON.parse(localStorage.getItem("materias_completadas") || "[]");
+
+        function actualizarProgreso() {
+            let suma = 0;
+            completadas.forEach(id => {
+                const [nivel, index] = id.split("-");
+                const creditos = niveles[nivel][index][1];
+                suma += creditos;
+            });
+
+            creditosSpan.textContent = suma;
+            porcentajeSpan.textContent = ((suma / TOTAL_CREDITOS) * 100).toFixed(1) + "%";
+        }
+
+        function render() {
+            contenedor.innerHTML = "";
+
+            for (const nivel in niveles) {
+                const card = document.createElement("div");
+                card.className = "nivel";
+
+                const titulo = document.createElement("h2");
+                titulo.textContent = nivel;
+                card.appendChild(titulo);
+
+                niveles[nivel].forEach((mat, i) => {
+                    const id = `${nivel}-${i}`;
+                    const materia = document.createElement("div");
+
+                    materia.className = "materia";
+                    if (completadas.includes(id)) materia.classList.add("completada");
+
+                    materia.textContent = `${mat[0]} (${mat[1]} cr)`;
+
+                    materia.onclick = () => {
+                        if (completadas.includes(id)) {
+                            completadas = completadas.filter(x => x !== id);
+                        } else {
+                            completadas.push(id);
+                        }
+
+                        localStorage.setItem("materias_completadas", JSON.stringify(completadas));
+                        render();
+                        actualizarProgreso();
+                    };
+
+                    card.appendChild(materia);
+                });
+
+                contenedor.appendChild(card);
+            }
+        }
+
+        render();
+        actualizarProgreso();
+    </script>
+
+</body>
+</html>
